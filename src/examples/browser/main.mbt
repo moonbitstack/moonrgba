@@ -11,6 +11,7 @@
 ///
 /// An unreadable value answers `{"ok": false}`, which is the page's cue to say
 /// so rather than to guess.
+#export_name("facts")
 pub fn facts(css : String) -> String {
   let color = match @moonrgba.Color::decode_opt(css) {
     Some(color) => color
@@ -185,6 +186,7 @@ fn gamut(color : @moonrgba.Color) -> Json {
 ///
 /// The outline is found by halving the distance between a chroma that fits and
 /// one that does not, so it is the boundary rather than an approximation of it.
+#export_name("slice")
 pub fn slice(lightness : Double) -> String {
   let edges : Array[Double] = []
   for step in 0..<180 {
@@ -253,6 +255,7 @@ fn edge_chroma(lightness : Double, hue : Double) -> Double {
 /// the colour clipping would give — sampled from grey out past the boundary. The
 /// 0.02 line on that curve is the just-noticeable difference the algorithm
 /// compares against, so the page can show the test rather than describe it.
+#export_name("section")
 pub fn section(css : String) -> String {
   let color = match @moonrgba.Color::decode_opt(css) {
     Some(color) => color
