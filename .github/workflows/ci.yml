@@ -113,5 +113,5 @@ jobs:
         run: |
           moon update
           moon build --target js
-          npm install --no-save colorjs.io@0.5.2
+          npm install --no-save colorjs.io@0.7.1
           node scripts/check_conformance.mjs
