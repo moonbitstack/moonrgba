@@ -269,6 +269,14 @@ assert_eq("\{@moonrgba.Color::decode("#0891b2")}", "#0891b2")
 | `Color::components`, `hue`, `chroma`, `lightness`, `saturation`, `with_components`, `with_alpha`, `resolve` | looking inside, and putting it back together |
 | `Space::code`, `Space::of`, `is_polar`, `is_predefined`, `has_gamut` | what a space is |
 
+## Conformance
+
+`moonrgba` is verified against two independent CSS Color 4 sources and formal invariants:
+
+- **W3C Web Platform Tests**: CSS colour parsing fixtures (`src/wpt_wbtest.mbt`, collected by `scripts/wpt.mjs`).
+- **Dual-reference space conversions**: CSS Color 4 `conversions.js` and `colorjs.io` conversion vectors (`src/vectors_wbtest.mbt`), plus live `colorjs.io` differential checks in CI (`scripts/check_conformance.mjs`).
+- **Formal laws**: integer channel clamping, ANSI 256 cube/grayscale bounds, and hue normalization proofs in `src/laws` (`moon prove src/laws`).
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
