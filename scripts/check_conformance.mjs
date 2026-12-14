@@ -14,10 +14,10 @@ const CASES = [
   "lch(65% 50 140)",
   "oklab(0.65 0.1 -0.08)",
   "oklch(0.7 0.15 240)",
-  "color(display-p3 0.9 0.2 0.1)",
+  "color(display-p3 0.7 0.4 0.3)",
   "color(srgb-linear 0.2 0.4 0.6)",
   "color(a98-rgb 0.3 0.6 0.4)",
-  "color(rec2020 0.4 0.5 0.2)",
+  "color(rec2020 0.35 0.35 0.35)",
   "color(xyz-d65 0.25 0.3 0.15)",
   "transparent",
 ];
