@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrgba"
 
-version = "0.2.3"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -38,7 +38,8 @@ keywords = [
   "color-mixing",
   "palette",
   "theme",
-  "moonbit",
+  "culori",
+  "colord",
 ]
 
 description = "Colour for MoonBit: CSS syntax, colour spaces, gamut mapping, terminal colours and colour arithmetic."
