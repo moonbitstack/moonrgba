@@ -6,9 +6,29 @@ import {
 }
 
 // Values
+pub fn aces_2065() -> Space
+
+pub fn aces_cg() -> Space
+
+pub fn cividis() -> ColorScale
+
+pub fn coolwarm() -> ColorScale
+
+pub fn inferno() -> ColorScale
+
+pub fn magma() -> ColorScale
+
 pub fn names_all() -> Array[StringView]
 
 pub fn names_count() -> Int32
+
+pub fn plasma() -> ColorScale
+
+pub fn tonal_palette(Color) -> Array[Color]
+
+pub fn turbo() -> ColorScale
+
+pub fn viridis() -> ColorScale
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -24,6 +44,14 @@ pub fn Refused::to_string(Self) -> String
 pub impl Show for Refused
 
 // Types and methods
+pub(all) struct Aces2065 {
+}
+pub impl ColorSpace for Aces2065
+
+pub(all) struct AcesCg {
+}
+pub impl ColorSpace for AcesCg
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Ansi16 {
   Black
@@ -68,6 +96,32 @@ pub fn Ansi256::to_string(Self) -> String
 pub impl Show for Ansi256
 
 #derive(Eq, @debug.Debug)
+pub(all) enum BlendMode {
+  Normal
+  Multiply
+  Screen
+  Overlay
+  Darken
+  Lighten
+  ColorDodge
+  ColorBurn
+  HardLight
+  SoftLight
+  Difference
+  Exclusion
+  Hue
+  Saturation
+  Color
+  Luminosity
+}
+pub fn BlendMode::equal(Self, Self) -> Bool
+pub fn BlendMode::not_equal(Self, Self) -> Bool
+pub fn BlendMode::output(Self, &Logger) -> Unit
+pub fn BlendMode::to_repr(Self) -> @debug.Repr
+pub fn BlendMode::to_string(Self) -> String
+pub impl Show for BlendMode
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Cmyk {
   c : Double
   m : Double
@@ -89,27 +143,38 @@ pub(all) struct Color {
   alpha : Double
 }
 pub fn Color::a98_rgb(Double, Double, Double, alpha? : Double) -> Self
+pub fn Color::a98_rgb_linear(Double, Double, Double, alpha? : Double) -> Self
+pub fn Color::analogous(Self) -> Array[Self]
 pub fn Color::apca(Self, Self) -> Double
 pub fn Color::black() -> Self
+pub fn Color::blend(Self, Self, mode? : BlendMode) -> Self
 pub fn Color::chroma(Self) -> Double
 pub fn Color::clip(Self, space? : Space) -> Self
+pub fn Color::complement(Self) -> Self
 pub fn Color::components(Self) -> (Double, Double, Double)
+pub fn Color::composite(Self, Self, op? : PorterDuff) -> Self
 pub fn Color::contrast(Self, Self) -> Double
 pub fn Color::current() -> Self
+pub fn Color::daltonize(Self, CvdKind, severity? : Double) -> Self
 pub fn Color::darken(Self, Double) -> Self
 pub fn Color::decode(StringView) -> Self raise Refused
 pub fn Color::decode_opt(StringView) -> Self?
+pub fn Color::decode_with(StringView, options? : DecodeOptions) -> Self raise Refused
 pub fn Color::delta_e(Self, Self, delta? : Delta) -> Double
 pub fn Color::desaturate(Self, Double) -> Self
 pub fn Color::display_p3(Double, Double, Double, alpha? : Double) -> Self
+pub fn Color::display_p3_linear(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::encode(Self, format? : Format) -> String
 pub fn Color::fade(Self, Double) -> Self
 pub fn Color::hsl(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::hsv(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::hue(Self) -> Double
 pub fn Color::hwb(Double, Double, Double, alpha? : Double) -> Self
+pub fn Color::ictcp(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::in_gamut(Self, space? : Space) -> Bool
 pub fn Color::is_current(Self) -> Bool
+pub fn Color::jzazbz(Double, Double, Double, alpha? : Double) -> Self
+pub fn Color::jzczhz(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::lab(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::lch(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::lighten(Self, Double) -> Self
@@ -119,34 +184,51 @@ pub fn Color::mix(Self, Self, space? : Space, hue? : Hue, weight? : Double) -> S
 pub fn Color::name(Self) -> String?
 pub fn Color::of(Space, Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::of_name(StringView) -> Self?
+pub fn Color::okhsl(Double, Double, Double, alpha? : Double) -> Self
+pub fn Color::okhsv(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::oklab(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::oklch(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::output(Self, &Logger) -> Unit
 pub fn Color::prophoto(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::rec2020(Double, Double, Double, alpha? : Double) -> Self
+pub fn Color::rec2020_linear(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::resolve(Self, Self) -> Self
 pub fn Color::rgb(Int32, Int32, Int32, alpha? : Double) -> Self
 pub fn Color::rgb8(Self) -> (Int32, Int32, Int32)
+pub fn Color::rotate(Self, Double) -> Self
 pub fn Color::saturate(Self, Double) -> Self
 pub fn Color::saturation(Self) -> Double
+pub fn Color::simulate_cvd(Self, CvdKind, severity? : Double) -> Self
+pub fn Color::solve_apca(Self, Self, lc? : Double) -> Self
+pub fn Color::solve_wcag(Self, Self, ratio? : Double) -> Self
+pub fn Color::split_complementary(Self) -> Array[Self]
 pub fn Color::srgb(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::srgb_linear(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::to_a98_rgb(Self) -> Self
+pub fn Color::to_a98_rgb_linear(Self) -> Self
 pub fn Color::to_ansi16(Self) -> Ansi16
 pub fn Color::to_ansi256(Self, named? : Bool) -> Ansi256
 pub fn Color::to_cmyk(Self) -> Cmyk
 pub fn Color::to_display_p3(Self) -> Self
+pub fn Color::to_display_p3_linear(Self) -> Self
 pub fn Color::to_gamut(Self, space? : Space) -> Self
 pub fn Color::to_hsl(Self) -> Self
 pub fn Color::to_hsv(Self) -> Self
 pub fn Color::to_hwb(Self) -> Self
+pub fn Color::to_ictcp(Self) -> Self
+pub fn Color::to_jzazbz(Self) -> Self
+pub fn Color::to_jzczhz(Self) -> Self
 pub fn Color::to_lab(Self) -> Self
 pub fn Color::to_lch(Self) -> Self
+pub fn Color::to_okhsl(Self) -> Self
+pub fn Color::to_okhsv(Self) -> Self
 pub fn Color::to_oklab(Self) -> Self
 pub fn Color::to_oklch(Self) -> Self
 pub fn Color::to_prophoto(Self) -> Self
 pub fn Color::to_rec2020(Self) -> Self
+pub fn Color::to_rec2020_linear(Self) -> Self
 pub fn Color::to_repr(Self) -> @debug.Repr
+pub fn Color::to_rgba8(Self) -> Rgba8
 pub fn Color::to_space(Self, Space) -> Self
 pub fn Color::to_srgb(Self) -> Self
 pub fn Color::to_srgb_linear(Self) -> Self
@@ -155,6 +237,7 @@ pub fn Color::to_xyz_d50(Self) -> Self
 pub fn Color::to_xyz_d65(Self) -> Self
 pub fn Color::to_ycbcr(Self, luma~ : Luma) -> Self
 pub fn Color::transparent() -> Self
+pub fn Color::triadic(Self) -> Array[Self]
 pub fn Color::white() -> Self
 pub fn Color::with_alpha(Self, Double) -> Self
 pub fn Color::with_components(Self, Double, Double, Double) -> Self
@@ -163,12 +246,60 @@ pub fn Color::xyz_d65(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::ycbcr(Double, Double, Double, luma? : Luma, alpha? : Double) -> Self
 pub impl Show for Color
 
+pub struct ColorScale {
+  stops : Array[Color]
+  space : Space
+  hue : Hue
+  curve : Curve
+  domain_min : Double
+  domain_max : Double
+  clamped : Bool
+  classes : Int32
+}
+pub fn ColorScale::of(Array[Color], space? : Space, hue? : Hue, curve? : Curve, domain? : (Double, Double), clamped? : Bool, classes? : Int32) -> Self
+#alias("_[_]")
+pub fn ColorScale::sample(Self, Double) -> Color
+pub fn ColorScale::samples(Self, Int32) -> Array[Color]
+pub fn ColorScale::with_classes(Self, Int32) -> Self
+pub fn ColorScale::with_domain(Self, Double, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Curve {
+  Linear
+  Bezier
+}
+pub fn Curve::equal(Self, Self) -> Bool
+pub fn Curve::not_equal(Self, Self) -> Bool
+pub fn Curve::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CvdKind {
+  Protan
+  Deutan
+  Tritan
+  Achromat
+}
+pub fn CvdKind::equal(Self, Self) -> Bool
+pub fn CvdKind::not_equal(Self, Self) -> Bool
+pub fn CvdKind::output(Self, &Logger) -> Unit
+pub fn CvdKind::to_repr(Self) -> @debug.Repr
+pub fn CvdKind::to_string(Self) -> String
+pub impl Show for CvdKind
+
+pub(all) struct DecodeOptions {
+  scheme : Scheme
+  current : Color?
+}
+pub fn DecodeOptions::default() -> Self
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Delta {
   E76
   E94
   E2000
   Ok
+  Jz
+  HyAb
 }
 pub fn Delta::equal(Self, Self) -> Bool
 pub fn Delta::not_equal(Self, Self) -> Bool
@@ -222,7 +353,90 @@ pub fn Luma::equal(Self, Self) -> Bool
 pub fn Luma::not_equal(Self, Self) -> Bool
 pub fn Luma::to_repr(Self) -> @debug.Repr
 
+pub struct Lut1D {
+  size : Int32
+  data : Array[(Double, Double, Double)]
+}
+#alias("_[_]")
+pub fn Lut1D::apply(Self, Color) -> Color
+pub fn Lut1D::bake(Int32, (Color) -> Color) -> Self
+
+pub struct Lut3D {
+  size : Int32
+  data : Array[(Double, Double, Double)]
+}
+#alias("_[_]")
+pub fn Lut3D::apply(Self, Color) -> Color
+pub fn Lut3D::apply_trilinear(Self, Color) -> Color
+pub fn Lut3D::bake(Int32, (Color) -> Color) -> Self
+pub fn Lut3D::decode_cube(StringView) -> Self raise Refused
+pub fn Lut3D::encode_cube(Self) -> String
+
 #derive(Eq, @debug.Debug)
+pub(all) enum PorterDuff {
+  Clear
+  Source
+  Dest
+  SourceOver
+  DestOver
+  SourceIn
+  DestIn
+  SourceOut
+  DestOut
+  SourceAtop
+  DestAtop
+  Xor
+}
+pub fn PorterDuff::equal(Self, Self) -> Bool
+pub fn PorterDuff::not_equal(Self, Self) -> Bool
+pub fn PorterDuff::output(Self, &Logger) -> Unit
+pub fn PorterDuff::to_repr(Self) -> @debug.Repr
+pub fn PorterDuff::to_string(Self) -> String
+pub impl Show for PorterDuff
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PremulF32 {
+  r : Double
+  g : Double
+  b : Double
+  a : Double
+}
+pub fn PremulF32::composite(Self, Self, op? : PorterDuff) -> Self
+pub fn PremulF32::equal(Self, Self) -> Bool
+pub fn PremulF32::not_equal(Self, Self) -> Bool
+pub fn PremulF32::of(Color) -> Self
+pub fn PremulF32::to_color(Self) -> Color
+pub fn PremulF32::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rgba8 {
+  r : Int32
+  g : Int32
+  b : Int32
+  a : Int32
+}
+pub fn Rgba8::equal(Self, Self) -> Bool
+pub fn Rgba8::not_equal(Self, Self) -> Bool
+pub fn Rgba8::of(Int32, Int32, Int32, a? : Int32) -> Self
+pub fn Rgba8::of_color(Color) -> Self
+pub fn Rgba8::pack_abgr8(Self) -> UInt32
+pub fn Rgba8::pack_bgra8(Self) -> UInt32
+pub fn Rgba8::pack_rgba8(Self) -> UInt32
+pub fn Rgba8::to_color(Self) -> Color
+pub fn Rgba8::to_repr(Self) -> @debug.Repr
+pub fn Rgba8::unpack_abgr8(UInt32) -> Self
+pub fn Rgba8::unpack_bgra8(UInt32) -> Self
+pub fn Rgba8::unpack_rgba8(UInt32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Scheme {
+  Light
+  Dark
+}
+pub fn Scheme::equal(Self, Self) -> Bool
+pub fn Scheme::not_equal(Self, Self) -> Bool
+pub fn Scheme::to_repr(Self) -> @debug.Repr
+
 pub(all) enum Space {
   Srgb
   SrgbLinear
@@ -233,14 +447,22 @@ pub(all) enum Space {
   Lch
   Oklab
   Oklch
+  Okhsv
+  Okhsl
+  Jzazbz
+  Jzczhz
+  Ictcp
   XyzD50
   XyzD65
   DisplayP3
   DisplayP3Linear
   Rec2020
+  Rec2020Linear
   A98Rgb
+  A98RgbLinear
   ProPhoto
   YCbCr(Luma)
+  Custom(&ColorSpace)
   Current
 }
 pub fn Space::code(Self) -> String
@@ -253,8 +475,18 @@ pub fn Space::of(StringView) -> Self?
 pub fn Space::output(Self, &Logger) -> Unit
 pub fn Space::to_repr(Self) -> @debug.Repr
 pub fn Space::to_string(Self) -> String
+pub impl Eq for Space
 pub impl Show for Space
+pub impl @debug.Debug for Space
 
 // Type aliases
 
 // Traits
+pub(open) trait ColorSpace {
+  fn id(Self) -> String
+  fn is_polar(Self) -> Bool
+  fn has_gamut(Self) -> Bool
+  fn to_xyz_d65(Self, Double, Double, Double) -> (Double, Double, Double)
+  fn from_xyz_d65(Self, Double, Double, Double) -> (Double, Double, Double)
+  fn in_gamut(Self, Double, Double, Double) -> Bool
+}

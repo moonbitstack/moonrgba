@@ -63,21 +63,19 @@
 <h3><span class="kind">struct</span>Color</h3>
 <pre class="sig">pub(all) struct Color</pre>
 <p>A colour: three components in a named space, and an alpha.</p>
-<p>Alpha is kept apart from the components because it is not a colour: it says how much of what is behind shows through, and it survives a change of space untouched.</p>
-<p>A component may be <code>none</code>, which CSS writes as the <code>none</code> keyword and which this library carries as a NaN — "this space did not say", which interpolation then fills in from the other side. Ordinary arithmetic on such a component gives NaN back, which is the honest answer.</p>
+<p>Alpha is kept apart from the components because it survives a change of space untouched. Missing components (<code>none</code>) are carried as NaN.</p>
 <ul class="variants"><li>space : Space</li><li>x : Double</li><li>y : Double</li><li>z : Double</li><li>alpha : Double</li></ul>
 </div>
 <div class="entry" id="Space">
 <h3><span class="kind">enum</span>Space</h3>
 <pre class="sig">pub(all) enum Space</pre>
 <p>The space a colour's three components are read in.</p>
-<div class="table-wrap"><table class="doc-table"><thead><tr><th><code>space</code></th><th><code>x</code></th><th><code>y</code></th><th><code>z</code></th></tr></thead><tbody><tr><td><code>Srgb</code>, <code>SrgbLinear</code>, <code>DisplayP3</code>, <code>Rec2020</code>, <code>A98Rgb</code>, <code>ProPhoto</code></td><td>red</td><td>green</td><td>blue</td></tr><tr><td><code>Hsl</code></td><td>hue, degrees</td><td>saturation</td><td>lightness</td></tr><tr><td><code>Hsv</code></td><td>hue, degrees</td><td>saturation</td><td>value</td></tr><tr><td><code>Hwb</code></td><td>hue, degrees</td><td>whiteness</td><td>blackness</td></tr><tr><td><code>Lab</code></td><td>lightness, 0–100</td><td>a</td><td>b</td></tr><tr><td><code>Lch</code></td><td>lightness, 0–100</td><td>chroma</td><td>hue, degrees</td></tr><tr><td><code>Oklab</code></td><td>lightness, 0–1</td><td>a</td><td>b</td></tr><tr><td><code>Oklch</code></td><td>lightness, 0–1</td><td>chroma</td><td>hue, degrees</td></tr><tr><td><code>XyzD50</code>, <code>XyzD65</code></td><td>X</td><td>Y</td><td>Z</td></tr><tr><td><code>YCbCr</code></td><td>luma</td><td>blue difference</td><td>red difference</td></tr><tr><td><code>Current</code></td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div>
-<p>Component ranges are the ones the format itself uses, not a common scale: <code>Lab</code> lightness is 0–100 because that is what <code>lab()</code> writes, while <code>Oklab</code> lightness is 0–1 because that is what <code>oklab()</code> writes. A colour out of its space's range is still a valid value — CSS Color 4 lets a colour be outside its gamut and leaves clipping to the moment it is painted.</p>
-<ul class="variants"><li>Srgb<small>Gamma-encoded sRGB, components 0–1. The one space every screen has.</small></li><li>SrgbLinear<small>Linear-light sRGB, components 0–1: sRGB without the transfer curve.</small></li><li>Hsl<small>Hue in degrees, saturation and lightness 0–1.</small></li><li>Hsv<small>Hue in degrees, saturation and value 0–1. No CSS syntax of its own.</small></li><li>Hwb<small>Hue in degrees, whiteness and blackness 0–1.</small></li><li>Lab<small>CIE Lab, D50. Lightness 0–100, a and b roughly ±125.</small></li><li>Lch<small>CIE LCh, D50: Lab in polar form, hue in degrees.</small></li><li>Oklab<small>Oklab. Lightness 0–1, a and b roughly ±0.4.</small></li><li>Oklch<small>OkLCh: Oklab in polar form, hue in degrees.</small></li><li>XyzD50<small>CIE XYZ relative to D50, Y = 1 for white.</small></li><li>XyzD65<small>CIE XYZ relative to D65, Y = 1 for white. What <code>color(xyz ...)</code> writes.</small></li><li>DisplayP3<small>Display P3, components 0–1, sRGB's transfer curve with wider primaries.</small></li><li>DisplayP3Linear<small>Linear-light Display P3: P3 without the transfer curve.</small></li><li>Rec2020<small>Rec. 2020, components 0–1.</small></li><li>A98Rgb<small>Adobe RGB (1998), components 0–1.</small></li><li>ProPhoto<small>ProPhoto RGB, components 0–1, D50 white.</small></li><li>YCbCr(Luma)<small>A luma/chroma pair as BT.601, BT.709 or BT.2020 define it. Luma 0–1, chroma −0.5–0.5. No CSS syntax.</small></li><li>Current<small>Not a space: the <code>currentcolor</code> keyword, which stands for whatever colour the element it is painted on already has. Carried in a <code>Color</code> so that a declaration can be read and written back unchanged; resolve it before converting, with <code>Color::resolve</code>.</small></li></ul>
+<p>Component ranges match each specification directly: <code>Lab</code> lightness is 0–100 while <code>Oklab</code> lightness is 0–1. Out-of-gamut values are preserved until <code>to_gamut</code> or <code>clip</code> is called.</p>
+<ul class="variants"><li>Srgb<small>Gamma-encoded sRGB, components 0–1.</small></li><li>SrgbLinear<small>Linear-light sRGB, components 0–1.</small></li><li>Hsl<small>Hue in degrees, saturation and lightness 0–1.</small></li><li>Hsv<small>Hue in degrees, saturation and value 0–1.</small></li><li>Hwb<small>Hue in degrees, whiteness and blackness 0–1.</small></li><li>Lab<small>CIE Lab, D50. Lightness 0–100, a and b roughly ±125.</small></li><li>Lch<small>CIE LCh, D50: Lab in polar form, hue in degrees.</small></li><li>Oklab<small>Oklab. Lightness 0–1, a and b roughly ±0.4.</small></li><li>Oklch<small>OkLCh: Oklab in polar form, hue in degrees.</small></li><li>Okhsv<small>Okhsv perceptual picker space: hue in degrees, saturation and value 0–1.</small></li><li>Okhsl<small>Okhsl perceptual picker space: hue in degrees, saturation and lightness 0–1.</small></li><li>Jzazbz<small>HDR perceptual space Jzazbz (SMPTE ST 2084 PQ).</small></li><li>Jzczhz<small>Polar form of Jzazbz: lightness Jz, chroma Cz, hue in degrees.</small></li><li>Ictcp<small>ITU-R BT.2100 ICtCp (PQ) perceptual space.</small></li><li>XyzD50<small>CIE XYZ relative to D50, Y = 1 for white.</small></li><li>XyzD65<small>CIE XYZ relative to D65, Y = 1 for white.</small></li><li>DisplayP3<small>Display P3, components 0–1, sRGB transfer curve.</small></li><li>DisplayP3Linear<small>Linear-light Display P3.</small></li><li>Rec2020<small>Rec. 2020, components 0–1.</small></li><li>Rec2020Linear<small>Linear-light Rec. 2020.</small></li><li>A98Rgb<small>Adobe RGB (1998), components 0–1.</small></li><li>A98RgbLinear<small>Linear-light Adobe RGB (1998).</small></li><li>ProPhoto<small>ProPhoto RGB, components 0–1, D50 white.</small></li><li>YCbCr(Luma)<small>Luma/chroma pair as BT.601, BT.709 or BT.2020 define it.</small></li><li>Custom(&amp;ColorSpace)<small>User-defined colour space connected via CIE XYZ D65.</small></li><li>Current<small>The <code>currentcolor</code> keyword; resolve with <code>Color::resolve</code> before converting.</small></li></ul>
 <div class="member">
 <h4>Space::code</h4>
 <pre class="sig">pub fn Space::code(self : Space) -&gt; String</pre>
-<p>The identifier this space is written with in CSS, or the one this library uses where CSS has no syntax for it.</p>
+<p>The identifier this space is written with in CSS, or the library identifier where CSS has no syntax for it.</p>
 </div>
 <div class="member">
 <h4>Space::has_gamut</h4>
@@ -87,7 +85,7 @@
 <div class="member">
 <h4>Space::is_polar</h4>
 <pre class="sig">pub fn Space::is_polar(self : Space) -&gt; Bool</pre>
-<p>Whether the space writes a hue in its third component (<code>Hsl</code>, <code>Hsv</code>, <code>Hwb</code>) or in its third of a polar pair (<code>Lch</code>, <code>Oklch</code>).</p>
+<p>Whether the space carries a hue angle.</p>
 </div>
 <div class="member">
 <h4>Space::is_predefined</h4>
@@ -97,20 +95,20 @@
 <div class="member">
 <h4>Space::of</h4>
 <pre class="sig">pub fn Space::of(code : StringView) -&gt; Space?</pre>
-<p>The space an identifier names, if any.</p>
+<p>The built-in space an identifier names, if any.</p>
 </div>
 </div>
 <div class="entry" id="Format">
 <h3><span class="kind">enum</span>Format</h3>
 <pre class="sig">pub(all) enum Format</pre>
 <p>How to write a colour out.</p>
-<ul class="variants"><li>Shortest<small>The shortest spelling the colour's own space allows, falling back to sRGB for the spaces CSS has no syntax for.</small></li><li>Hex<small><code>#rgb</code>, <code>#rgba</code>, <code>#rrggbb</code> or <code>#rrggbbaa</code>, whichever is shortest and exact. Always sRGB, so a colour in another space is converted and may be clipped.</small></li><li>Rgb<small><code>rgb(0 0 0)</code> or <code>rgb(0 0 0 / 0.5)</code>, always sRGB.</small></li><li>Hsl<small><code>hsl(0 0% 0%)</code>.</small></li><li>Hwb<small><code>hwb(0 0% 0%)</code>.</small></li><li>Lab<small><code>lab(0 0 0)</code>.</small></li><li>Lch<small><code>lch(0 0 0)</code>.</small></li><li>Oklab<small><code>oklab(0 0 0)</code>.</small></li><li>Oklch<small><code>oklch(0 0 0)</code>.</small></li><li>Color<small><code>color(srgb 0 0 0)</code> and the rest of the spaces <code>color()</code> takes. A space it cannot name is written in its own syntax instead.</small></li><li>Named<small>The name the colour has, or the same string <code>Hex</code> would give.</small></li></ul>
+<ul class="variants"><li>Shortest</li><li>Hex</li><li>Rgb</li><li>Hsl</li><li>Hwb</li><li>Lab</li><li>Lch</li><li>Oklab</li><li>Oklch</li><li>Color</li><li>Named</li></ul>
 </div>
 <div class="entry" id="Delta">
 <h3><span class="kind">enum</span>Delta</h3>
 <pre class="sig">pub(all) enum Delta</pre>
 <p>Which colour difference to measure. The name is the question, not the space: three of these are computed in Lab and one in Oklab.</p>
-<ul class="variants"><li>E76<small>CIE76: the Euclidean distance in Lab, which is 1976's answer.</small></li><li>E94<small>CIE94, with the graphic-arts weights: 1 for lightness, 1 for chroma, 1 for hue. The textile weights (2, 1, 1) are a different question.</small></li><li>E2000<small>CIEDE2000, the current CIE recommendation, with all three weights at 1.</small></li><li>Ok<small>The Euclidean distance in Oklab, which needs no weights to be even.</small></li></ul>
+<ul class="variants"><li>E76<small>CIE76: the Euclidean distance in Lab, which is 1976's answer.</small></li><li>E94<small>CIE94, with the graphic-arts weights: 1 for lightness, 1 for chroma, 1 for hue. The textile weights (2, 1, 1) are a different question.</small></li><li>E2000<small>CIEDE2000, the current CIE recommendation, with all three weights at 1.</small></li><li>Ok<small>The Euclidean distance in Oklab, which needs no weights to be even.</small></li><li>Jz<small>The Euclidean distance in HDR Jzazbz.</small></li><li>HyAb<small>HyAB distance in Lab: |dL| + hypot(da, db).</small></li></ul>
 </div>
 <div class="entry" id="Hue">
 <h3><span class="kind">enum</span>Hue</h3>
@@ -122,25 +120,22 @@
 <h3><span class="kind">enum</span>Luma</h3>
 <pre class="sig">pub(all) enum Luma</pre>
 <p>Which luma coefficients a <code>YCbCr</code> colour uses.</p>
-<p>The three differ only in how much of each primary counts as brightness, and a value converted with the wrong one is visibly off, so the choice is part of the value rather than a global setting.</p>
-<ul class="variants"><li>Bt601<small>BT.601: the coefficients of SD television.</small></li><li>Bt709<small>BT.709: the coefficients of HD television, and of sRGB in practice.</small></li><li>Bt2020<small>BT.2020: the coefficients of UHD television, on wider primaries.</small></li></ul>
+<ul class="variants"><li>Bt601<small>BT.601: SD television.</small></li><li>Bt709<small>BT.709: HD television / sRGB.</small></li><li>Bt2020<small>BT.2020: UHD television.</small></li></ul>
 </div>
 <div class="entry" id="Cmyk">
 <h3><span class="kind">struct</span>Cmyk</h3>
 <pre class="sig">pub(all) struct Cmyk</pre>
-<p>CMYK for print, as four inks in 0–1.</p>
-<p>The conversion is the arithmetic one — full black is all key, and the other three inks spread what is left — not the one an ICC profile for a particular press and paper would give.</p>
-<p>Four inks do not fit in three channels, so the arithmetic has to choose: for one colour there are many ink combinations, and <code>to_cmyk</code> returns the one with as much key as possible, which is the usual choice because key ink is cheap and the three colour inks are not. That means a colour survives the round trip but its inks may not: <code>cmyk(0.2 0.4 0.6 0.1)</code> prints the same colour as <code>cmyk(0 0.25 0.5 0.28)</code>, and only the second comes back.</p>
+<p>CMYK for print, as four inks in 0–1 (arithmetic, not ICC-profiled).</p>
 <ul class="variants"><li>c : Double</li><li>m : Double</li><li>y : Double</li><li>k : Double</li></ul>
 <div class="member">
 <h4>Cmyk::of</h4>
 <pre class="sig">pub fn Cmyk::of(c : Double, m : Double, y : Double, k : Double) -&gt; Cmyk</pre>
-<p>Four inks. Nothing is clamped here: an ink of 1.2 is a number no press can lay down, and deciding that is the printer's business rather than the type's. <code>to_color</code> clamps on the way back out, so the arithmetic stays total.</p>
+<p>Four inks; <code>to_color</code> clamps on conversion back to sRGB.</p>
 </div>
 <div class="member">
 <h4>Cmyk::to_color</h4>
 <pre class="sig">pub fn Cmyk::to_color(self : Cmyk, alpha? : Double) -&gt; Color</pre>
-<p>A colour from CMYK inks, in sRGB.</p>
+<p>Convert CMYK inks to sRGB.</p>
 </div>
 </div>
 <div class="entry" id="Ansi16">
@@ -235,7 +230,7 @@
 <div class="entry" id="Color-transparent">
 <h3><span class="kind">method</span>Color::transparent</h3>
 <pre class="sig">pub fn Color::transparent() -&gt; Color</pre>
-<p><code>transparent</code>: black with no alpha at all. Not a space of its own, because what shows through is decided by the backdrop, not by the colour.</p>
+<p><code>transparent</code>: black with zero alpha.</p>
 </div>
 <div class="entry" id="Color-current">
 <h3><span class="kind">method</span>Color::current</h3>
@@ -245,7 +240,7 @@
 <div class="entry" id="Color-rgb">
 <h3><span class="kind">method</span>Color::rgb</h3>
 <pre class="sig">pub fn Color::rgb( red : Int32, green : Int32, blue : Int32, alpha? : Double, ) -&gt; Color</pre>
-<p>sRGB from bytes, 0–255, which is how a colour usually arrives from a file, a theme or a terminal.</p>
+<p>sRGB from bytes, 0–255.</p>
 </div>
 <div class="entry" id="Color-srgb">
 <h3><span class="kind">method</span>Color::srgb</h3>
@@ -331,7 +326,6 @@
 <h3><span class="kind">method</span>Color::of</h3>
 <pre class="sig">pub fn Color::of( space : Space, x : Double, y : Double, z : Double, alpha? : Double, ) -&gt; Color</pre>
 <p>A colour in any space, from components already in that space's own units.</p>
-<p>The named constructors below cover the common spaces; this one is for the rest, and for code that picks a space at run time.</p>
 </div>
 </section>
 <section class="band" id="band-read">
@@ -350,7 +344,7 @@
 <div class="entry" id="Color-decode">
 <h3><span class="kind">method</span>Color::decode</h3>
 <pre class="sig">pub fn Color::decode(text : StringView) -&gt; Color raise Refused</pre>
-<p>A <code>&lt;color&gt;</code>: everything from the first non-blank to the closing bracket.</p>
+<p>Decode a CSS Color 4 value.</p>
 </div>
 <div class="entry" id="Color-decode_opt">
 <h3><span class="kind">method</span>Color::decode_opt</h3>
@@ -361,7 +355,6 @@
 <h3><span class="kind">method</span>Color::encode</h3>
 <pre class="sig">pub fn Color::encode(self : Color, format? : Format) -&gt; String</pre>
 <p>A colour as CSS, in the shortest spelling that reads back as the same colour.</p>
-<p>Without a format the colour stays in the space it is in, which matters: an OkLCh colour written through sRGB would be clipped to a gamut it never asked for. The spaces CSS cannot spell — HSV, YCbCr — go out as sRGB, and the unresolved <code>currentcolor</code> goes out as itself.</p>
 </div>
 <div class="entry" id="Color-of_name">
 <h3><span class="kind">method</span>Color::of_name</h3>
@@ -405,94 +398,92 @@
 <div class="entry" id="Color-to_srgb">
 <h3><span class="kind">method</span>Color::to_srgb</h3>
 <pre class="sig">pub fn Color::to_srgb(self : Color) -&gt; Color</pre>
-<p>sRGB, components 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_srgb_linear">
 <h3><span class="kind">method</span>Color::to_srgb_linear</h3>
 <pre class="sig">pub fn Color::to_srgb_linear(self : Color) -&gt; Color</pre>
-<p>Linear-light sRGB, components 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_hsl">
 <h3><span class="kind">method</span>Color::to_hsl</h3>
 <pre class="sig">pub fn Color::to_hsl(self : Color) -&gt; Color</pre>
-<p>HSL: hue in degrees, saturation and lightness 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_hsv">
 <h3><span class="kind">method</span>Color::to_hsv</h3>
 <pre class="sig">pub fn Color::to_hsv(self : Color) -&gt; Color</pre>
-<p>HSV: hue in degrees, saturation and value 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_hwb">
 <h3><span class="kind">method</span>Color::to_hwb</h3>
 <pre class="sig">pub fn Color::to_hwb(self : Color) -&gt; Color</pre>
-<p>HWB: hue in degrees, whiteness and blackness 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_oklab">
 <h3><span class="kind">method</span>Color::to_oklab</h3>
 <pre class="sig">pub fn Color::to_oklab(self : Color) -&gt; Color</pre>
-<p>Oklab, lightness 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_oklch">
 <h3><span class="kind">method</span>Color::to_oklch</h3>
 <pre class="sig">pub fn Color::to_oklch(self : Color) -&gt; Color</pre>
-<p>OkLCh, lightness 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_lab">
 <h3><span class="kind">method</span>Color::to_lab</h3>
 <pre class="sig">pub fn Color::to_lab(self : Color) -&gt; Color</pre>
-<p>CIE Lab relative to D50, lightness 0–100.</p>
+
 </div>
 <div class="entry" id="Color-to_lch">
 <h3><span class="kind">method</span>Color::to_lch</h3>
 <pre class="sig">pub fn Color::to_lch(self : Color) -&gt; Color</pre>
-<p>CIE LCh relative to D50, lightness 0–100.</p>
+
 </div>
 <div class="entry" id="Color-to_xyz_d65">
 <h3><span class="kind">method</span>Color::to_xyz_d65</h3>
 <pre class="sig">pub fn Color::to_xyz_d65(self : Color) -&gt; Color</pre>
-<p>CIE XYZ relative to D65, Y = 1 for white.</p>
+
 </div>
 <div class="entry" id="Color-to_xyz_d50">
 <h3><span class="kind">method</span>Color::to_xyz_d50</h3>
 <pre class="sig">pub fn Color::to_xyz_d50(self : Color) -&gt; Color</pre>
-<p>CIE XYZ relative to D50, Y = 1 for white.</p>
+
 </div>
 <div class="entry" id="Color-to_display_p3">
 <h3><span class="kind">method</span>Color::to_display_p3</h3>
 <pre class="sig">pub fn Color::to_display_p3(self : Color) -&gt; Color</pre>
-<p>Display P3, components 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_rec2020">
 <h3><span class="kind">method</span>Color::to_rec2020</h3>
 <pre class="sig">pub fn Color::to_rec2020(self : Color) -&gt; Color</pre>
-<p>Rec. 2020, components 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_a98_rgb">
 <h3><span class="kind">method</span>Color::to_a98_rgb</h3>
 <pre class="sig">pub fn Color::to_a98_rgb(self : Color) -&gt; Color</pre>
-<p>Adobe RGB (1998), components 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_prophoto">
 <h3><span class="kind">method</span>Color::to_prophoto</h3>
 <pre class="sig">pub fn Color::to_prophoto(self : Color) -&gt; Color</pre>
-<p>ProPhoto RGB, components 0–1.</p>
+
 </div>
 <div class="entry" id="Color-to_cmyk">
 <h3><span class="kind">method</span>Color::to_cmyk</h3>
 <pre class="sig">pub fn Color::to_cmyk(self : Color) -&gt; Cmyk</pre>
-<p>The colour as four inks: the arithmetic conversion, through sRGB, taking as much key as the colour allows. Black is all key, and a white has none.</p>
-<p>This is the inverse of <code>Cmyk::to_color</code> for the colour but not for the inks — the note on <code>Cmyk</code> says why, and the platform test that reads it back says it in numbers.</p>
+<p>Convert to CMYK taking as much key (K) as possible.</p>
 </div>
 <div class="entry" id="Color-to_ycbcr">
 <h3><span class="kind">method</span>Color::to_ycbcr</h3>
 <pre class="sig">pub fn Color::to_ycbcr(self : Color, luma~ : Luma) -&gt; Color</pre>
-<p>YCbCr with the given luma coefficients: luma 0–1, chroma −0.5–0.5.</p>
+
 </div>
 <div class="entry" id="Color-to_space">
 <h3><span class="kind">method</span>Color::to_space</h3>
 <pre class="sig">pub fn Color::to_space(self : Color, space : Space) -&gt; Color</pre>
-<p>The same colour in another space.</p>
-<p>This is the one conversion every <code>to_*</code> goes through, so that a pair of spaces is only ever defined once. Converting to the space a colour is already in returns it unchanged rather than round-tripping it through a hub, which would otherwise cost a matrix inversion for nothing.</p>
+<p>Convert this colour to another space.</p>
 </div>
 </section>
 <section class="band" id="band-parts">
@@ -536,7 +527,6 @@
 <h3><span class="kind">method</span>Color::lightness</h3>
 <pre class="sig">pub fn Color::lightness(self : Color) -&gt; Double</pre>
 <p>The lightness, or NaN where the space has none.</p>
-<p>HSV answers with its value, which is the same idea under the name television gave it. HWB does not: it keeps whiteness and blackness, and neither of them is a lightness, so it answers NaN and <code>lighten</code> works in OkLCh instead.</p>
 </div>
 <div class="entry" id="Color-saturation">
 <h3><span class="kind">method</span>Color::saturation</h3>
@@ -556,7 +546,7 @@
 <div class="entry" id="Color-resolve">
 <h3><span class="kind">method</span>Color::resolve</h3>
 <pre class="sig">pub fn Color::resolve(self : Color, current : Color) -&gt; Color</pre>
-<p>Substitute the colour that <code>currentcolor</code> stands for. Anything else is returned unchanged, so this is safe to call on every colour.</p>
+<p>Substitute the colour that <code>currentcolor</code> stands for.</p>
 </div>
 </section>
 <section class="band" id="band-gamut">
@@ -724,6 +714,387 @@
 <h3><span class="kind">fn</span>names_count</h3>
 <pre class="sig">pub fn names_count() -&gt; Int32</pre>
 <p>The number of names, which CSS Color 4 fixes at 148.</p>
+</div>
+</section>
+<section class="band" id="band-stray">
+<div class="band-head"><h2>Also public</h2><span class="count">61</span></div>
+<div class="entry" id="aces_2065">
+<h3><span class="kind">fn</span>aces_2065</h3>
+<pre class="sig">pub fn aces_2065() -&gt; Space</pre>
+<p>Built-in ACES2065-1 space handle for <code>Space::Custom</code>.</p>
+</div>
+<div class="entry" id="aces_cg">
+<h3><span class="kind">fn</span>aces_cg</h3>
+<pre class="sig">pub fn aces_cg() -&gt; Space</pre>
+<p>Built-in ACEScg space handle for <code>Space::Custom</code>.</p>
+</div>
+<div class="entry" id="cividis">
+<h3><span class="kind">fn</span>cividis</h3>
+<pre class="sig">pub fn cividis() -&gt; ColorScale</pre>
+
+</div>
+<div class="entry" id="coolwarm">
+<h3><span class="kind">fn</span>coolwarm</h3>
+<pre class="sig">pub fn coolwarm() -&gt; ColorScale</pre>
+
+</div>
+<div class="entry" id="inferno">
+<h3><span class="kind">fn</span>inferno</h3>
+<pre class="sig">pub fn inferno() -&gt; ColorScale</pre>
+
+</div>
+<div class="entry" id="magma">
+<h3><span class="kind">fn</span>magma</h3>
+<pre class="sig">pub fn magma() -&gt; ColorScale</pre>
+
+</div>
+<div class="entry" id="plasma">
+<h3><span class="kind">fn</span>plasma</h3>
+<pre class="sig">pub fn plasma() -&gt; ColorScale</pre>
+
+</div>
+<div class="entry" id="tonal_palette">
+<h3><span class="kind">fn</span>tonal_palette</h3>
+<pre class="sig">pub fn tonal_palette(seed : Color) -&gt; Array[Color]</pre>
+<p>Generate an 11-step perceptual tonal palette (50, 100, ..., 900, 950) anchored to <code>seed</code>'s Oklch hue and chroma, gamut-mapped to sRGB.</p>
+</div>
+<div class="entry" id="turbo">
+<h3><span class="kind">fn</span>turbo</h3>
+<pre class="sig">pub fn turbo() -&gt; ColorScale</pre>
+
+</div>
+<div class="entry" id="viridis">
+<h3><span class="kind">fn</span>viridis</h3>
+<pre class="sig">pub fn viridis() -&gt; ColorScale</pre>
+
+</div>
+<div class="entry" id="Aces2065">
+<h3><span class="kind">struct</span>Aces2065</h3>
+<pre class="sig">pub(all) struct Aces2065</pre>
+<p>ACES2065-1 (AP0 primaries, linear archival space).</p>
+</div>
+<div class="entry" id="AcesCg">
+<h3><span class="kind">struct</span>AcesCg</h3>
+<pre class="sig">pub(all) struct AcesCg</pre>
+<p>ACEScg (Academy Color Encoding System CG, AP1 primaries, linear).</p>
+</div>
+<div class="entry" id="BlendMode">
+<h3><span class="kind">enum</span>BlendMode</h3>
+<pre class="sig">pub(all) enum BlendMode</pre>
+
+<ul class="variants"><li>Normal</li><li>Multiply</li><li>Screen</li><li>Overlay</li><li>Darken</li><li>Lighten</li><li>ColorDodge</li><li>ColorBurn</li><li>HardLight</li><li>SoftLight</li><li>Difference</li><li>Exclusion</li><li>Hue</li><li>Saturation</li><li>Color</li><li>Luminosity</li></ul>
+</div>
+<div class="entry" id="Color-a98_rgb_linear">
+<h3><span class="kind">method</span>Color::a98_rgb_linear</h3>
+<pre class="sig">pub fn Color::a98_rgb_linear( r : Double, g : Double, b : Double, alpha? : Double, ) -&gt; Color</pre>
+<p>Linear-light Adobe RGB (1998).</p>
+</div>
+<div class="entry" id="Color-analogous">
+<h3><span class="kind">method</span>Color::analogous</h3>
+<pre class="sig">pub fn Color::analogous(self : Color) -&gt; Array[Color]</pre>
+<p>Analogous palette: <code>[-30°, 0°, +30°]</code> around this colour in Oklch.</p>
+</div>
+<div class="entry" id="Color-blend">
+<h3><span class="kind">method</span>Color::blend</h3>
+<pre class="sig">pub fn Color::blend(self : Color, backdrop : Color, mode? : BlendMode) -&gt; Color</pre>
+<p>Blend this colour (source) over <code>backdrop</code> using a W3C Compositing-1 mode in sRGB with source-over alpha compositing.</p>
+</div>
+<div class="entry" id="Color-complement">
+<h3><span class="kind">method</span>Color::complement</h3>
+<pre class="sig">pub fn Color::complement(self : Color) -&gt; Color</pre>
+<p>Complementary colour (180 degrees hue rotation in Oklch).</p>
+</div>
+<div class="entry" id="Color-composite">
+<h3><span class="kind">method</span>Color::composite</h3>
+<pre class="sig">pub fn Color::composite( self : Color, backdrop : Color, op? : PorterDuff, ) -&gt; Color</pre>
+<p>Composite this colour (source) onto <code>backdrop</code> (destination) using a Porter-Duff operator in linear sRGB.</p>
+</div>
+<div class="entry" id="Color-daltonize">
+<h3><span class="kind">method</span>Color::daltonize</h3>
+<pre class="sig">pub fn Color::daltonize( self : Color, kind : CvdKind, severity? : Double, ) -&gt; Color</pre>
+<p>Apply Daltonization compensation to shift lost colour contrast into channels visible to a viewer with the specified CVD.</p>
+</div>
+<div class="entry" id="Color-decode_with">
+<h3><span class="kind">method</span>Color::decode_with</h3>
+<pre class="sig">pub fn Color::decode_with( text : StringView, options? : DecodeOptions, ) -&gt; Color raise Refused</pre>
+<p>Decode CSS Color 4 or Color 5 expressions with explicit scheme and <code>currentcolor</code> injection.</p>
+</div>
+<div class="entry" id="Color-display_p3_linear">
+<h3><span class="kind">method</span>Color::display_p3_linear</h3>
+<pre class="sig">pub fn Color::display_p3_linear( r : Double, g : Double, b : Double, alpha? : Double, ) -&gt; Color</pre>
+<p>Linear-light Display P3.</p>
+</div>
+<div class="entry" id="Color-ictcp">
+<h3><span class="kind">method</span>Color::ictcp</h3>
+<pre class="sig">pub fn Color::ictcp( i : Double, ct : Double, cp : Double, alpha? : Double, ) -&gt; Color</pre>
+<p>ITU-R BT.2100 ICtCp (PQ) perceptual space.</p>
+</div>
+<div class="entry" id="Color-jzazbz">
+<h3><span class="kind">method</span>Color::jzazbz</h3>
+<pre class="sig">pub fn Color::jzazbz( jz : Double, az : Double, bz : Double, alpha? : Double, ) -&gt; Color</pre>
+<p>Jzazbz HDR perceptual space.</p>
+</div>
+<div class="entry" id="Color-jzczhz">
+<h3><span class="kind">method</span>Color::jzczhz</h3>
+<pre class="sig">pub fn Color::jzczhz( jz : Double, cz : Double, hz : Double, alpha? : Double, ) -&gt; Color</pre>
+<p>Jzczhz polar HDR perceptual space: lightness, chroma, hue in degrees.</p>
+</div>
+<div class="entry" id="Color-okhsl">
+<h3><span class="kind">method</span>Color::okhsl</h3>
+<pre class="sig">pub fn Color::okhsl( h : Double, s : Double, l : Double, alpha? : Double, ) -&gt; Color</pre>
+<p>Okhsl: hue in degrees, saturation and lightness in 0–1.</p>
+</div>
+<div class="entry" id="Color-okhsv">
+<h3><span class="kind">method</span>Color::okhsv</h3>
+<pre class="sig">pub fn Color::okhsv( h : Double, s : Double, v : Double, alpha? : Double, ) -&gt; Color</pre>
+<p>Okhsv: hue in degrees, saturation and value in 0–1.</p>
+</div>
+<div class="entry" id="Color-rec2020_linear">
+<h3><span class="kind">method</span>Color::rec2020_linear</h3>
+<pre class="sig">pub fn Color::rec2020_linear( r : Double, g : Double, b : Double, alpha? : Double, ) -&gt; Color</pre>
+<p>Linear-light Rec. 2020.</p>
+</div>
+<div class="entry" id="Color-rotate">
+<h3><span class="kind">method</span>Color::rotate</h3>
+<pre class="sig">pub fn Color::rotate(self : Color, degrees : Double) -&gt; Color</pre>
+<p>Rotate a colour's Oklch hue by <code>degrees</code>.</p>
+</div>
+<div class="entry" id="Color-simulate_cvd">
+<h3><span class="kind">method</span>Color::simulate_cvd</h3>
+<pre class="sig">pub fn Color::simulate_cvd( self : Color, kind : CvdKind, severity? : Double, ) -&gt; Color</pre>
+<p>Simulate how this colour appears under a colour-vision deficiency.</p>
+</div>
+<div class="entry" id="Color-solve_apca">
+<h3><span class="kind">method</span>Color::solve_apca</h3>
+<pre class="sig">pub fn Color::solve_apca(self : Color, bg : Color, lc? : Double) -&gt; Color</pre>
+<p>Solve for a foreground colour keeping this colour's hue and chroma as close as possible while meeting a minimum APCA <code>|Lc|</code> contrast against <code>bg</code>.</p>
+</div>
+<div class="entry" id="Color-solve_wcag">
+<h3><span class="kind">method</span>Color::solve_wcag</h3>
+<pre class="sig">pub fn Color::solve_wcag(self : Color, bg : Color, ratio? : Double) -&gt; Color</pre>
+<p>Solve for a foreground colour keeping this colour's hue and chroma as close as possible while meeting a minimum WCAG 2.1 contrast ratio against <code>bg</code>. Falls back to black or white if neither pole reaches <code>ratio</code>.</p>
+</div>
+<div class="entry" id="Color-split_complementary">
+<h3><span class="kind">method</span>Color::split_complementary</h3>
+<pre class="sig">pub fn Color::split_complementary(self : Color) -&gt; Array[Color]</pre>
+<p>Split-complementary palette: <code>[0°, +150°, +210°]</code> around this colour in Oklch.</p>
+</div>
+<div class="entry" id="Color-to_a98_rgb_linear">
+<h3><span class="kind">method</span>Color::to_a98_rgb_linear</h3>
+<pre class="sig">pub fn Color::to_a98_rgb_linear(self : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Color-to_display_p3_linear">
+<h3><span class="kind">method</span>Color::to_display_p3_linear</h3>
+<pre class="sig">pub fn Color::to_display_p3_linear(self : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Color-to_ictcp">
+<h3><span class="kind">method</span>Color::to_ictcp</h3>
+<pre class="sig">pub fn Color::to_ictcp(self : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Color-to_jzazbz">
+<h3><span class="kind">method</span>Color::to_jzazbz</h3>
+<pre class="sig">pub fn Color::to_jzazbz(self : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Color-to_jzczhz">
+<h3><span class="kind">method</span>Color::to_jzczhz</h3>
+<pre class="sig">pub fn Color::to_jzczhz(self : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Color-to_okhsl">
+<h3><span class="kind">method</span>Color::to_okhsl</h3>
+<pre class="sig">pub fn Color::to_okhsl(self : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Color-to_okhsv">
+<h3><span class="kind">method</span>Color::to_okhsv</h3>
+<pre class="sig">pub fn Color::to_okhsv(self : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Color-to_rec2020_linear">
+<h3><span class="kind">method</span>Color::to_rec2020_linear</h3>
+<pre class="sig">pub fn Color::to_rec2020_linear(self : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Color-to_rgba8">
+<h3><span class="kind">method</span>Color::to_rgba8</h3>
+<pre class="sig">pub fn Color::to_rgba8(self : Color) -&gt; Rgba8</pre>
+<p>Convert to compact <code>Rgba8</code>.</p>
+</div>
+<div class="entry" id="Color-triadic">
+<h3><span class="kind">method</span>Color::triadic</h3>
+<pre class="sig">pub fn Color::triadic(self : Color) -&gt; Array[Color]</pre>
+<p>Triadic palette: <code>[0°, +120°, +240°]</code> around this colour in Oklch.</p>
+</div>
+<div class="entry" id="ColorScale-of">
+<h3><span class="kind">method</span>ColorScale::of</h3>
+<pre class="sig">pub fn ColorScale::of( stops : Array[Color], space? : Space, hue? : Hue, curve? : Curve, domain? : (Double, Double), clamped? : Bool, classes? : Int32, ) -&gt; ColorScale</pre>
+<p>Build a colour scale from an ordered list of stops.</p>
+</div>
+<div class="entry" id="ColorScale-sample">
+<h3><span class="kind">method</span>ColorScale::sample</h3>
+<pre class="sig">pub fn ColorScale::sample(self : ColorScale, value : Double) -&gt; Color</pre>
+<p>Sample the colour scale at <code>value</code> in its configured domain.</p>
+</div>
+<div class="entry" id="ColorScale-samples">
+<h3><span class="kind">method</span>ColorScale::samples</h3>
+<pre class="sig">pub fn ColorScale::samples(self : ColorScale, steps : Int32) -&gt; Array[Color]</pre>
+<p>Sample <code>steps</code> evenly spaced colours across the domain.</p>
+</div>
+<div class="entry" id="ColorScale-with_classes">
+<h3><span class="kind">method</span>ColorScale::with_classes</h3>
+<pre class="sig">pub fn ColorScale::with_classes(self : ColorScale, n : Int32) -&gt; ColorScale</pre>
+<p>Return a scale quantized into <code>n</code> discrete classes (<code>0</code> disables).</p>
+</div>
+<div class="entry" id="ColorScale-with_domain">
+<h3><span class="kind">method</span>ColorScale::with_domain</h3>
+<pre class="sig">pub fn ColorScale::with_domain( self : ColorScale, min : Double, max : Double, ) -&gt; ColorScale</pre>
+<p>Return a scale with a new domain.</p>
+</div>
+<div class="entry" id="Curve">
+<h3><span class="kind">enum</span>Curve</h3>
+<pre class="sig">pub(all) enum Curve</pre>
+<p>Interpolation curve used by <code>ColorScale</code>.</p>
+<ul class="variants"><li>Linear</li><li>Bezier</li></ul>
+</div>
+<div class="entry" id="CvdKind">
+<h3><span class="kind">enum</span>CvdKind</h3>
+<pre class="sig">pub(all) enum CvdKind</pre>
+
+<ul class="variants"><li>Protan</li><li>Deutan</li><li>Tritan</li><li>Achromat</li></ul>
+</div>
+<div class="entry" id="DecodeOptions">
+<h3><span class="kind">struct</span>DecodeOptions</h3>
+<pre class="sig">pub(all) struct DecodeOptions</pre>
+
+<ul class="variants"><li>scheme : Scheme</li><li>current : Color?</li></ul>
+<div class="member">
+<h4>DecodeOptions::default</h4>
+<pre class="sig">pub fn DecodeOptions::default() -&gt; DecodeOptions</pre>
+
+</div>
+</div>
+<div class="entry" id="Lut1D-apply">
+<h3><span class="kind">method</span>Lut1D::apply</h3>
+<pre class="sig">pub fn Lut1D::apply(self : Lut1D, color : Color) -&gt; Color</pre>
+
+</div>
+<div class="entry" id="Lut1D-bake">
+<h3><span class="kind">method</span>Lut1D::bake</h3>
+<pre class="sig">pub fn Lut1D::bake(size : Int32, transform : (Color) -&gt; Color) -&gt; Lut1D</pre>
+<p>Bake a <code>Lut1D</code> by evaluating <code>transform</code> across <code>[0, 1]</code>.</p>
+</div>
+<div class="entry" id="Lut3D-apply">
+<h3><span class="kind">method</span>Lut3D::apply</h3>
+<pre class="sig">pub fn Lut3D::apply(self : Lut3D, color : Color) -&gt; Color</pre>
+<p>Apply this 3D LUT using tetrahedral interpolation (exact on neutral axis).</p>
+</div>
+<div class="entry" id="Lut3D-apply_trilinear">
+<h3><span class="kind">method</span>Lut3D::apply_trilinear</h3>
+<pre class="sig">pub fn Lut3D::apply_trilinear(self : Lut3D, color : Color) -&gt; Color</pre>
+<p>Apply this 3D LUT using trilinear interpolation.</p>
+</div>
+<div class="entry" id="Lut3D-bake">
+<h3><span class="kind">method</span>Lut3D::bake</h3>
+<pre class="sig">pub fn Lut3D::bake(size : Int32, transform : (Color) -&gt; Color) -&gt; Lut3D</pre>
+<p>Bake a <code>Lut3D</code> from any <code>(Color) -&gt; Color</code> pipeline.</p>
+</div>
+<div class="entry" id="Lut3D-decode_cube">
+<h3><span class="kind">method</span>Lut3D::decode_cube</h3>
+<pre class="sig">pub fn Lut3D::decode_cube(text : StringView) -&gt; Lut3D raise Refused</pre>
+<p>Decode a 3D LUT from standard <code>.cube</code> text format.</p>
+</div>
+<div class="entry" id="Lut3D-encode_cube">
+<h3><span class="kind">method</span>Lut3D::encode_cube</h3>
+<pre class="sig">pub fn Lut3D::encode_cube(self : Lut3D) -&gt; String</pre>
+<p>Serialise this 3D LUT in standard <code>.cube</code> text format.</p>
+</div>
+<div class="entry" id="PorterDuff">
+<h3><span class="kind">enum</span>PorterDuff</h3>
+<pre class="sig">pub(all) enum PorterDuff</pre>
+<p>The 12 Porter-Duff alpha compositing operators.</p>
+<ul class="variants"><li>Clear</li><li>Source</li><li>Dest</li><li>SourceOver</li><li>DestOver</li><li>SourceIn</li><li>DestIn</li><li>SourceOut</li><li>DestOut</li><li>SourceAtop</li><li>DestAtop</li><li>Xor</li></ul>
+</div>
+<div class="entry" id="PremulF32">
+<h3><span class="kind">struct</span>PremulF32</h3>
+<pre class="sig">pub(all) struct PremulF32</pre>
+<p>Linear-light sRGB colour with premultiplied alpha (<code>0 &lt;= c &lt;= a &lt;= 1</code>).</p>
+<ul class="variants"><li>r : Double</li><li>g : Double</li><li>b : Double</li><li>a : Double</li></ul>
+<div class="member">
+<h4>PremulF32::composite</h4>
+<pre class="sig">pub fn PremulF32::composite( self : PremulF32, dst : PremulF32, op? : PorterDuff, ) -&gt; PremulF32</pre>
+<p>Composite <code>src</code> over <code>dst</code> in premultiplied linear sRGB.</p>
+</div>
+<div class="member">
+<h4>PremulF32::of</h4>
+<pre class="sig">pub fn PremulF32::of(color : Color) -&gt; PremulF32</pre>
+
+</div>
+<div class="member">
+<h4>PremulF32::to_color</h4>
+<pre class="sig">pub fn PremulF32::to_color(self : PremulF32) -&gt; Color</pre>
+
+</div>
+</div>
+<div class="entry" id="Rgba8">
+<h3><span class="kind">struct</span>Rgba8</h3>
+<pre class="sig">pub(all) struct Rgba8</pre>
+<p>Four 8-bit sRGB channels in <code>[0, 255]</code>.</p>
+<ul class="variants"><li>r : Int32</li><li>g : Int32</li><li>b : Int32</li><li>a : Int32</li></ul>
+<div class="member">
+<h4>Rgba8::of</h4>
+<pre class="sig">pub fn Rgba8::of(r : Int32, g : Int32, b : Int32, a? : Int32) -&gt; Rgba8</pre>
+
+</div>
+<div class="member">
+<h4>Rgba8::of_color</h4>
+<pre class="sig">pub fn Rgba8::of_color(color : Color) -&gt; Rgba8</pre>
+
+</div>
+<div class="member">
+<h4>Rgba8::pack_abgr8</h4>
+<pre class="sig">pub fn Rgba8::pack_abgr8(self : Rgba8) -&gt; UInt32</pre>
+<p>Pack as <code>0xAABBGGRR</code>.</p>
+</div>
+<div class="member">
+<h4>Rgba8::pack_bgra8</h4>
+<pre class="sig">pub fn Rgba8::pack_bgra8(self : Rgba8) -&gt; UInt32</pre>
+<p>Pack as <code>0xBBGGRRAA</code>.</p>
+</div>
+<div class="member">
+<h4>Rgba8::pack_rgba8</h4>
+<pre class="sig">pub fn Rgba8::pack_rgba8(self : Rgba8) -&gt; UInt32</pre>
+<p>Pack as <code>0xRRGGBBAA</code>.</p>
+</div>
+<div class="member">
+<h4>Rgba8::to_color</h4>
+<pre class="sig">pub fn Rgba8::to_color(self : Rgba8) -&gt; Color</pre>
+
+</div>
+<div class="member">
+<h4>Rgba8::unpack_abgr8</h4>
+<pre class="sig">pub fn Rgba8::unpack_abgr8(v : UInt32) -&gt; Rgba8</pre>
+<p>Unpack from <code>0xAABBGGRR</code>.</p>
+</div>
+<div class="member">
+<h4>Rgba8::unpack_bgra8</h4>
+<pre class="sig">pub fn Rgba8::unpack_bgra8(v : UInt32) -&gt; Rgba8</pre>
+<p>Unpack from <code>0xBBGGRRAA</code>.</p>
+</div>
+<div class="member">
+<h4>Rgba8::unpack_rgba8</h4>
+<pre class="sig">pub fn Rgba8::unpack_rgba8(v : UInt32) -&gt; Rgba8</pre>
+<p>Unpack from <code>0xRRGGBBAA</code>.</p>
+</div>
+</div>
+<div class="entry" id="Scheme">
+<h3><span class="kind">enum</span>Scheme</h3>
+<pre class="sig">pub(all) enum Scheme</pre>
+
+<ul class="variants"><li>Light</li><li>Dark</li></ul>
 </div>
 </section>
     </article>

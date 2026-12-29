@@ -13,6 +13,7 @@
 // the spaces here is arithmetic laid down by the specifications; what a screen
 // then does with the result is the screen's business.
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/double",
   "moonbitlang/core/math",
 }

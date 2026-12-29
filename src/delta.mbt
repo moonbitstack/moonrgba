@@ -26,6 +26,10 @@ pub(all) enum Delta {
   E2000
   /// The Euclidean distance in Oklab, which needs no weights to be even.
   Ok
+  /// The Euclidean distance in HDR Jzazbz.
+  Jz
+  /// HyAB distance in Lab: |dL| + hypot(da, db).
+  HyAb
 }
 
 ///|
@@ -42,6 +46,8 @@ pub impl Show for Delta with fn output(self, logger) {
     E94 => logger.write_string("ΔE 94")
     E2000 => logger.write_string("ΔE 2000")
     Ok => logger.write_string("ΔE OK")
+    Jz => logger.write_string("ΔE Jz")
+    HyAb => logger.write_string("HyAB")
   }
 }
 
@@ -71,6 +77,16 @@ pub fn Color::delta_e(self : Color, other : Color, delta? : Delta) -> Double {
       // the size of the same distance written in Lab. The just-noticeable
       // difference is 0.02 here, which is 2 there.
       @math.hypot(@math.hypot(l1 - l2, a1 - a2), b1 - b2)
+    }
+    Jz => {
+      let (j1, a1, b1) = self.to_jzazbz().components()
+      let (j2, a2, b2) = other.to_jzazbz().components()
+      @math.hypot(@math.hypot(j1 - j2, a1 - a2), b1 - b2)
+    }
+    HyAb => {
+      let (l1, a1, b1) = self.to_lab().components()
+      let (l2, a2, b2) = other.to_lab().components()
+      (l1 - l2).abs() + @math.hypot(a1 - a2, b1 - b2)
     }
   }
 }

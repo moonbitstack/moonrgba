@@ -8,7 +8,25 @@ pub fn ansi_gray_index(Int32) -> Int32
 
 pub fn clamp_u8(Int32) -> Int32
 
+pub fn lut3d_index(Int32, Int32, Int32, Int32) -> Int32
+
 pub fn normalize_hue_deg(Int32) -> Int32
+
+pub fn pack_unpack_alpha(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn pack_unpack_blue(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn pack_unpack_green(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn pack_unpack_red(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn porter_over_alpha(Int32, Int32) -> Int32
+
+pub fn premul_clamp_channel(Int32, Int32) -> Int32
+
+pub fn scale_class_bin(Int32, Int32) -> Int32
+
+pub fn wcag_max_luma(Int32, Int32) -> Int32
 
 // Errors
 

@@ -27,8 +27,11 @@ pub fn Space::has_gamut(self : Space) -> Bool {
     | DisplayP3
     | DisplayP3Linear
     | Rec2020
+    | Rec2020Linear
     | A98Rgb
+    | A98RgbLinear
     | ProPhoto => true
+    Custom(cs) => cs.has_gamut()
     _ => false
   }
 }
@@ -63,7 +66,9 @@ pub fn Color::in_gamut(self : Color, space? : Space) -> Bool {
     | DisplayP3
     | DisplayP3Linear
     | Rec2020
+    | Rec2020Linear
     | A98Rgb
+    | A98RgbLinear
     | ProPhoto => {
       let inside = fn(value : Double) {
         // A missing component is not outside anything.
@@ -74,6 +79,7 @@ pub fn Color::in_gamut(self : Color, space? : Space) -> Bool {
       }
       inside(color.x) && inside(color.y) && inside(color.z)
     }
+    Custom(cs) => cs.in_gamut(color.x, color.y, color.z)
     _ => true
   }
 }
